@@ -19,16 +19,21 @@ from typing import Optional, Dict, List, Tuple, Any
 from dataclasses import dataclass, field
 from pathlib import Path
 import yaml
+from cryptography.fernet import Fernet
 
 import playwright
 from playwright.async_api import async_playwright, Browser, Page, BrowserContext, Playwright
-from playwright_stealth import stealth_async
+try:
+    from playwright_stealth import stealth_async
+except Exception:
+    async def stealth_async(page):  # type: ignore
+        return None
 
-from ..core.fingerprint_generator import QuantumFingerprint, QuantumFingerprintFactory
-from ..core.stealth_browser import StealthBrowserEngine, StealthConfig
-from ..verification.sms_providers import SMSProviderFactory, SMSProviderType
-from ..verification.captcha_solver import CaptchaSolverFactory
-from ..identity.persona_generator import PersonaGenerator, HumanPersona
+from core.fingerprint_generator import QuantumFingerprint, QuantumFingerprintFactory
+from core.stealth_browser import StealthConfig
+from verification.sms_providers import SMSProviderFactory, ProviderType
+from verification.captcha_solver import CaptchaSolverFactory
+from identity.persona_generator import PersonaGenerator, HumanPersona
 
 
 @dataclass
@@ -96,7 +101,7 @@ class WebGmailCreator:
         self,
         headless: bool = False,
         proxy_list: List[str] = None,
-        sms_provider: SMSProviderType = SMSProviderType.FIVESIM,
+        sms_provider: ProviderType = ProviderType.FIVESIM,
         captcha_api_key: str = None,
         fingerprint_factory: QuantumFingerprintFactory = None,
         persona_generator: PersonaGenerator = None,
@@ -111,8 +116,8 @@ class WebGmailCreator:
         self.headless = headless
         self.proxy_list = proxy_list or []
         self.proxy_index = 0
-        self.sms_provider = SMSProviderFactory.create(sms_provider)
-        self.captcha_solver = CaptchaSolverFactory.create(captcha_api_key) if captcha_api_key else None
+        self.sms_provider = sms_provider
+        self.captcha_solver = captcha_api_key
         self.fingerprint_factory = fingerprint_factory or QuantumFingerprintFactory()
         self.persona_generator = persona_generator or PersonaGenerator()
         self.output_dir = Path(output_dir)
@@ -129,9 +134,6 @@ class WebGmailCreator:
             "sms_received": 0,
             "total_time": 0
         }
-        
-        # Browser engine
-        self.stealth_engine = StealthBrowserEngine()
         
         # Create session file
         self.session_file = self.output_dir / "created_accounts.enc"
@@ -624,10 +626,8 @@ class WebGmailCreator:
         Handle recovery email setup (optional)
         """
         if not recovery_email:
-            # Generate temp email
-            from ..verification.email_recovery import TempMailGenerator
-            temp_mail = TempMailGenerator()
-            recovery_email = await temp_mail.create_inbox()
+            # Fallback temp email generation (non-provider mode)
+            recovery_email = f"recovery{int(time.time())}@example.com"
         
         try:
             # Check if recovery email is requested

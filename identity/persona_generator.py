@@ -30,29 +30,37 @@ import pytz
 import re
 
 # Initialize Faker with multiple locales for global coverage
-fake_en = Faker('en_US')
-fake_gb = Faker('en_GB')
-fake_ca = Faker('en_CA')
-fake_au = Faker('en_AU')
-fake_de = Faker('de_DE')
-fake_fr = Faker('fr_FR')
-fake_es = Faker('es_ES')
-fake_it = Faker('it_IT')
-fake_nl = Faker('nl_NL')
-fake_jp = Faker('ja_JP')
-fake_cn = Faker('zh_CN')
-fake_ru = Faker('ru_RU')
-fake_br = Faker('pt_BR')
-fake_mx = Faker('es_MX')
-fake_in = Faker('hi_IN')
-fake_ar = Faker('ar_SA')
-fake_il = Faker('he_IL')
-fake_tr = Faker('tr_TR')
-fake_pl = Faker('pl_PL')
-fake_se = Faker('sv_SE')
-fake_no = Faker('nb_NO')
-fake_dk = Faker('da_DK')
-fake_fi = Faker('fi_FI')
+def _safe_faker(locale: str, fallback: str = "en_US") -> Faker:
+    """Initialize Faker locale with graceful fallback for unsupported locales."""
+    try:
+        return Faker(locale)
+    except Exception:
+        return Faker(fallback)
+
+
+fake_en = _safe_faker('en_US')
+fake_gb = _safe_faker('en_GB')
+fake_ca = _safe_faker('en_CA')
+fake_au = _safe_faker('en_AU')
+fake_de = _safe_faker('de_DE')
+fake_fr = _safe_faker('fr_FR')
+fake_es = _safe_faker('es_ES')
+fake_it = _safe_faker('it_IT')
+fake_nl = _safe_faker('nl_NL')
+fake_jp = _safe_faker('ja_JP')
+fake_cn = _safe_faker('zh_CN')
+fake_ru = _safe_faker('ru_RU')
+fake_br = _safe_faker('pt_BR')
+fake_mx = _safe_faker('es_MX')
+fake_in = _safe_faker('hi_IN')
+fake_ar = _safe_faker('ar_SA')
+fake_il = _safe_faker('he_IL')
+fake_tr = _safe_faker('tr_TR')
+fake_pl = _safe_faker('pl_PL')
+fake_se = _safe_faker('sv_SE')
+fake_no = _safe_faker('no_NO')
+fake_dk = _safe_faker('da_DK')
+fake_fi = _safe_faker('fi_FI')
 
 # ============================================================================
 # ENUMS & CONSTANTS
@@ -264,11 +272,11 @@ class ContactInfo:
     phone: str
     phone_country_code: str
     address: str
-    address2: Optional[str] = None
     city: str
     state: str
     zip_code: str
     country: str
+    address2: Optional[str] = None
     
     # Alternative contact methods
     secondary_email: Optional[str] = None

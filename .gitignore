@@ -11,6 +11,7 @@ build/
 # Virtual environments
 venv/
 .venv/
+.venv310/
 env/
 
 # IDE
@@ -35,6 +36,9 @@ data/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Local runtime artifacts
+dump.rdb
 
 # Environment
 .env
